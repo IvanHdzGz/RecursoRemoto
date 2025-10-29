@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Laboratorio X - Recurso remoto</title>
+  </head>
+  <body>
+    <h1>JavaScript Promise Object</h1>
+    <h2>The then() Method</h2>
+    <p id="resultado"></p>
+
+    <script>
+      function displayData(data) {
+        // Aplicamos el formato en el que vamos a mostrar los datos
+        let contenido = `
+          <b>Nombre del curso:</b> ${data.curso} <br>
+          <b>Tema:</b> ${data.tema} <br>
+          <b>Hora del Servidor:</b> ${data.fecha}
+        `;
+        document.getElementById("resultado").innerHTML = contenido;
+      }
+
+      // Creación de la promesa
+      let Prom = new Promise(function (aceptado, rechazado) {
+        let req = new XMLHttpRequest();
+        req.open("GET", "http://18.224.24.183/ejercicio12/index.php");
+        req.onload = function () {
+          if (req.status == 200) {
+            // Convierte la cadena JSON en JS
+            let data = JSON.parse(req.responseText);
+            aceptado(data);
+          } else {
+            rechazado("Error: No se encontró el recurso");
+          }
+        };
+        req.onerror = function () {
+          reject("Error de conexión");
+        };
+        req.send();
+      });
+
+      // Consumimos la Promise con then()
+      Prom.then(
+        function (resultado) {
+            // Mostramos los resultados del recurso remoto
+          displayData(resultado);
+        },
+        function (error) {
+          document.getElementById("resultado").innerHTML = error;
+        }
+      );
+    </script>
+  </body>
+</html>
